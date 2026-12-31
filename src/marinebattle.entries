@@ -1,0 +1,6 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+0x9999   # DEFUSR del BASIC
+0x99EE   # DEFUSR del BASIC
+0x9A22   # DEFUSR del BASIC
+0x9A32   # DEFUSR del BASIC
+0x9A4B   # DEFUSR del BASIC

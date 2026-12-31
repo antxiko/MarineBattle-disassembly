@@ -1,0 +1,180 @@
+# Lo que hace cada linea del programa en BASIC. tools/listado.py lo junta con los bytes del cartucho y lo mete en src/marinebattle.asm.
+#   B linea  titulo de un bloque          C linea o desde-hasta  comentario     V variable  que guarda
+B 2 EL ARRANQUE
+C 2 Memoria hasta EFFF, todo entero y cuatro listas para el naufragio
+C 4-36 Donde esta cada cosa en la memoria: son las direcciones que usa el codigo maquina
+C 38 Los datos, desde la linea 528
+C 40-48 Las cinco rutinas en codigo maquina
+C 50 Pantalla grafica en negro
+C 52 Los dibujos, los colores y la pantalla
+C 54 Las variables, a cero
+C 56 El tope de los puntos
+C 58-64 Los ocho submarinos: a que profundidad va cada uno y cuanto vale
+C 66-70 Dieciseis sprites
+C 72 El dibujo y el color del tiro y del paracaidista
+C 74-78 El dibujo de las cargas
+C 80-84 El de las bombas
+C 86-90 Y el de los disparos
+C 92-96 Los registros del sonido
+C 98-102 Como salta cada trozo del barco
+B 104 LA PORTADA
+C 104 El mar, vacio
+C 106-108 El motor del avion
+C 110 Un rato
+C 112-120 MARINE, letra a letra
+C 122-132 BATTLE, en grande, columna a columna
+C 134-142 BY K.INAKI
+C 144-152 (C) 1983 ASCII
+C 154 Sin nivel todavia
+C 156-158 Nada en el aire ni en el agua
+C 160-166 El barco fantasma, dentro de un rato
+C 168-174 El avion
+C 176-180 Los submarinos: cuanto falta para que salga cada uno
+C 182 Por que lado
+C 184-190 Por la izquierda
+C 192-196 Por la derecha
+C 198 El siguiente
+C 200 El volumen del motor
+C 202 Una vuelta de la portada
+C 204-208 El mando con que se aprieta es con el que se juega
+C 210-212 Un rato, y un numero al azar para el codigo maquina
+B 214 EMPIEZA LA PARTIDA
+C 214 El mar, vacio
+C 216-218 El motor del avion
+C 220 El azar sale del reloj
+C 222 Borra los barcos que quedan
+C 224-228 Los puntos a cero, y cuatro barcos
+C 230 Cuatro barcos, y aun no se ha dado el de regalo
+C 232 El nivel
+C 234-242 GAME START
+B 244 CADA NIVEL
+C 244 El mar, vacio
+C 246-248 El motor del avion
+C 250 El siguiente; despues del cuarto, otra vez el primero
+C 252 La dificultad, y que avion sale
+C 254-262 LEVEL y el numero, letra a letra
+C 264 LEVEL, en los numeros de sus dibujos
+C 266 Un rato
+B 268 CADA BARCO
+C 268 El mar, vacio
+C 270 El tiempo, entero
+C 272-274 El barco, en el centro
+C 276-280 Nada en el aire
+C 282 Veinte tiros
+C 284-290 Nada pendiente, y ningun acierto
+C 292-296 Borra los tiros y la barra
+C 298-302 Las dos barras: la del tiempo y la de los submarinos
+C 304-310 El barco fantasma
+C 312-318 El avion
+C 320-324 Los submarinos
+C 326 Por que lado
+C 328-334 Por la izquierda
+C 336-340 Por la derecha
+C 342 El siguiente
+C 344 Si no lo acaban de hundir, sigue
+C 346-348 Un barco menos
+C 350-358 READY
+B 360 EL JUEGO
+C 360 El mar, vacio
+C 362 Una vuelta, en codigo maquina
+C 364 Un rato
+C 366 Un numero al azar
+C 368 Se ha acabado el tiempo
+C 370 El barco sigue entero
+B 372 EL NAUFRAGIO
+C 372-376 Seis trozos, donde estaba el barco
+C 378-384 Ocho pasos, con todo lo demas en marcha y el ruido que se apaga
+C 386-394 Cada trozo salta a su manera, con algo de azar
+C 396 El siguiente paso
+C 398-402 Quita los sprites
+C 404 El mar, vacio
+C 406-408 El motor del avion
+C 410 No quedan barcos
+C 412 Otro barco
+B 414 SE ACABA EL TIEMPO
+C 414-422 El mar, vacio, y sin sonido
+C 424 Hacen falta quince submarinos
+C 426-430 COMPLETE
+C 432-436 GHOST SHIP, PLANE y SUBMARINE
+C 438-444 Cuantos han caido de cada uno; el premio, dos por cada uno
+C 446-454 BONUS, el numero y PTS
+C 456-460 Los pasa a los puntos, de diez en diez, con una nota
+C 462-470 Los letreros, en los numeros de sus dibujos
+C 472 El nivel siguiente
+C 474-480 TIME OUT: no ha llegado a quince, y se acaba la partida
+C 482 TIME OUT
+B 484 SE ACABA LA PARTIDA
+C 484-494 ALL YOUR SHIPS WERE DESTROYED
+C 496-500 Las letras
+C 502-504 Un rato
+C 506-508 El record
+C 510-514 Lo escribe
+C 516-522 GAME OVER
+C 524-526 Un rato, y a la portada
+B 528 LOS DATOS
+C 528-542 El tiro, las cargas, las bombas y los disparos
+C 544-548 Tres dibujos de explosion
+C 550-558 Un hueco y el paracaidista: cae, y en el agua
+C 560-562 Los registros del sonido
+C 564-566 Hacia donde salta cada trozo del barco
+V A un numero al azar, lo que devuelve USR, o la columna de un trozo del barco
+V A$ una letra, en hexadecimal
+V AD donde estan los submarinos
+V B la fila de cada trozo del barco
+V BA donde estan los disparos de los submarinos
+V BB donde esta el plazo de las bombas
+V BK una direccion que no se usa
+V BL donde estan los tiros que quedan
+V C hacia donde salta cada trozo, en horizontal
+V D y en vertical
+V DB donde esta el ruido del tiro
+V FA una direccion que no se usa: la de las bombas
+V FB donde esta el plazo de los disparos
+V FF donde esta si hay municion
+V FT donde esta el plazo de la municion
+V FY donde esta el tiro hacia arriba
+V GC donde esta la velocidad del barco fantasma
+V GD donde estan los barcos fantasma hundidos
+V GF donde esta como va el barco fantasma
+V GP donde esta hacia donde va el barco fantasma
+V GQ donde esta su velocidad
+V GS donde esta su paso
+V GT donde esta su plazo
+V GV donde esta su casilla
+V GX donde esta su columna
+V H el record
+V HF donde esta como va el barco
+V HM donde esta la musica de la municion
+V HV donde esta la casilla del barco
+V HX donde esta el barco
+V I un contador
+V J un contador
+V K un contador
+V LE donde estan los barcos que quedan
+V LV el nivel, de 1 a 4
+V MC donde esta la cuenta de las vueltas
+V PC donde esta la musica del paracaidista
+V PD donde estan los aviones derribados
+V PE donde esta que avion es
+V PF donde esta como va el avion
+V PM donde esta si lo han recogido
+V PP donde esta hacia donde va el avion
+V PT donde esta su plazo
+V PV donde esta su casilla
+V PX donde esta su columna
+V QF donde esta cuanto lleva en el agua el paracaidista
+V QY donde esta el paracaidista
+V RD donde esta el azar
+V S los puntos, sin el ultimo cero
+V SA donde estan las cargas
+V SB donde esta el ruido de las cargas
+V SC donde estan los puntos
+V SD donde estan los submarinos hundidos
+V SF donde esta si ya se ha dado el barco de regalo
+V ST donde esta con que se juega
+V SV donde esta por donde va la barra de los submarinos
+V TC donde esta el tiempo
+V TM donde esta la dificultad
+V TV donde esta por donde va la barra del tiempo
+V Y lo que queda del premio por pasar
+V Z el premio, de diez en diez puntos

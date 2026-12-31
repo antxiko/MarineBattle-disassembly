@@ -1,0 +1,861 @@
+# Notas de Marine Battle. L nombre, C comentario, B cabecera, D datos, F anchura
+D 0x8000 0x8010 cabecera "AB", sin INIT ni nada mas que la direccion del programa en BASIC, 0x8012
+D 0x8010 0x8012 donde_la_firma 0x96F0: donde esta la marca "ASCII-MSX". No lo lee nadie
+D 0x8012 0x8013 cero_del_basic El cero que el BASIC exige delante del programa
+D 0x8013 0x96BA programa El programa en BASIC: ver src/marinebattle.bas
+D 0x96BA 0x9999 hueco_1 Las variables del BASIC de la ultima vez, la firma "ASCII-MSX" encima y relleno
+D 0xA45D 0xA462 codigo_saltado CALL 4Dh y JR: una version anterior de lo de al lado. No se ejecuta nunca
+D 0xA5A9 0xA5AA ret_suelto Un RET al que no llega nadie
+D 0xA5AE 0xA600 hueco_2 Relleno
+D 0xA6F1 0xA6F9 musica_municion Cuatro tonos, de la ultima nota a la primera
+D 0xA828 0xA834 musica_paracaidista Tres tonos si se pierde y tres si lo recogen, del reves
+D 0xA842 0xAC00 hueco_3 Relleno
+D 0xAC00 0xAC40 mar Ocho dibujos de la superficie del agua, uno por paso
+D 0xAC40 0xAC46 txt_marine MARINE
+D 0xAC46 0xAC7C txt_battle BATTLE, en letras grandes: tres filas de dieciocho trozos
+D 0xAC7C 0xAC86 txt_autor BY K.INAKI
+D 0xAC86 0xAC94 txt_copyright (C) 1983 ASCII
+D 0xAC94 0xAC9E txt_empieza GAME START
+D 0xAC9E 0xACA3 txt_preparado READY
+D 0xACA3 0xACAC txt_acaba GAME OVER
+D 0xACAC 0xAD00 hueco_4 Relleno
+D 0xAD00 0xB000 pantalla La pantalla entera: el cielo, el agua y el marcador
+D 0xB000 0xB800 dibujos Los 256 caracteres
+D 0xB800 0xC000 colores Sus colores
+B 0x9999 ===== PREPARAR LA PANTALLA =====
+L 0x9999 carga_pantalla USR0
+C 0x9999 el cielo, el agua y el marcador
+C 0x999C fila 0, columna 0
+C 0x99A5 los dibujos, en los tres tercios
+C 0x99C9 y los colores
+C 0x99CC en los colores de los caracteres
+C 0x99D8 en los colores de los caracteres
+C 0x99E4 en los colores de los caracteres
+L 0x99EE borra_mar USR1: el cielo y el agua, sin nada
+C 0x99EE fila 0, columna 0
+C 0x99F1 cinco filas de cielo
+L 0x99F3 borra_mar_cielo
+C 0x99F4 veinticuatro columnas
+C 0x99F7 cielo
+C 0x99FC un renglon de la pantalla
+C 0x9A06 la superficie
+C 0x9A0B un renglon de la pantalla
+C 0x9A0F dieciocho filas de agua
+L 0x9A11 borra_mar_agua
+C 0x9A15 agua
+C 0x9A1A un renglon de la pantalla
+B 0x9A22 ===== UNA VUELTA =====
+L 0x9A22 vuelta_de_la_portada USR2: pasan submarinos, un avion y el barco fantasma
+C 0x9A22 nada: una rutina vacia
+C 0x9A25 los submarinos
+C 0x9A28 el avion
+C 0x9A2B el barco fantasma
+C 0x9A2E mueve el dibujo del mar
+L 0x9A32 vuelta USR3
+C 0x9A32 nada: una rutina vacia
+C 0x9A35 el barco y los tiros
+C 0x9A38 los submarinos
+C 0x9A3B el avion
+C 0x9A3E el barco fantasma
+C 0x9A41 los disparos de los submarinos
+C 0x9A44 las bombas del avion
+C 0x9A47 el tiempo, la municion y el paracaidista
+L 0x9A4B diez_puntos USR4, para el premio del final
+C 0x9A4D suma B decenas a los puntos
+B 0x9A51 ===== EL BARCO =====
+L 0x9A51 mueve_barco
+C 0x9A51 la cuenta de las vueltas
+C 0x9A56 el barco va una vuelta si y otra no
+C 0x9A59 como esta el barco: 0 bien, de 1 a 4 hundiendose
+C 0x9A5D esta entero
+C 0x9A61 ya se ha hundido
+C 0x9A68 el barco: en que casilla
+C 0x9A6B un renglon de la pantalla
+C 0x9A6F la superficie
+C 0x9A71 lo borra
+L 0x9A79 barco_revienta
+C 0x9A7B dos dibujos que se turnan
+L 0x9A81 barco_revienta_pinta
+C 0x9A81 el barco: en que casilla
+C 0x9A84 un renglon de la pantalla
+C 0x9A99 como esta el barco: 0 bien, de 1 a 4 hundiendose
+C 0x9A9C un paso mas
+L 0x9AA0 barco_borra
+C 0x9AA0 el barco: en que casilla
+C 0x9AA3 tres casillas de cielo
+C 0x9AA6 cielo
+C 0x9AAB un renglon de la pantalla
+C 0x9AAF y tres de superficie
+C 0x9AB2 la superficie
+C 0x9AB7 los dieciseis disparos de los submarinos: linea y columna
+C 0x9ABA dieciseis disparos y cuatro bombas
+L 0x9ABC barco_le_dan
+C 0x9ABE los dieciseis disparos de los submarinos: linea y columna
+C 0x9ABF ¿en la superficie?
+C 0x9AC2 no esta en la superficie
+C 0x9AC7 el barco: donde esta, de cuatro en cuatro puntos
+C 0x9ACB el barco, en puntos
+C 0x9AD1 no le da: tiene que estar a menos de 16 puntos
+L 0x9AD3 barco_tocado
+C 0x9AD5 como esta el barco: 0 bien, de 1 a 4 hundiendose
+L 0x9AD8 barco_le_dan_otro
+C 0x9ADE como esta el barco: 0 bien, de 1 a 4 hundiendose
+C 0x9AE3 se ha hundido: no se mueve
+C 0x9AE5 con que se juega: 0 cursores, 1 y 2 joysticks
+C 0x9AE8 la palanca
+C 0x9AED no es a la derecha
+C 0x9AEF el barco: donde esta, de cuatro en cuatro puntos
+C 0x9AF4 no hay mas sitio
+C 0x9AF7 el barco: donde esta, de cuatro en cuatro puntos
+C 0x9AFC medio paso: solo cambia el dibujo
+C 0x9AFE el barco: en que casilla
+C 0x9B02 el barco: en que casilla
+L 0x9B07 barco_izquierda
+C 0x9B0B el barco: donde esta, de cuatro en cuatro puntos
+C 0x9B10 no hay mas sitio
+C 0x9B13 el barco: donde esta, de cuatro en cuatro puntos
+C 0x9B1A el barco: en que casilla
+C 0x9B1E el barco: en que casilla
+L 0x9B21 barco_pinta Dos dibujos: en una casilla, o a caballo entre dos
+C 0x9B21 el barco: en que casilla
+C 0x9B24 el barco: donde esta, de cuatro en cuatro puntos
+L 0x9B2F barco_pinta_2
+L 0x9B58 tiro_arriba Solo puede haber uno
+C 0x9B58 el tiro hacia arriba: linea
+C 0x9B5B 209: fuera de la pantalla
+C 0x9B5D ya va por el aire
+C 0x9B5F como esta el barco: 0 bien, de 1 a 4 hundiendose
+C 0x9B63 el barco se hunde
+C 0x9B66 los tiros que quedan
+C 0x9B6A no quedan tiros
+C 0x9B6C con que se juega: 0 cursores, 1 y 2 joysticks
+C 0x9B6F la palanca
+C 0x9B74 arriba
+C 0x9B76 los tiros que quedan
+C 0x9B79 los tiros que quedan
+C 0x9B7A un tiro menos en el marcador
+C 0x9B7F el ruido del tiro hacia arriba
+C 0x9B82 sale de la superficie
+C 0x9B84 el tiro hacia arriba: linea
+C 0x9B87 el barco: donde esta, de cuatro en cuatro puntos
+C 0x9B8E el tiro hacia arriba: columna
+L 0x9B91 tiro_arriba_sube
+C 0x9B91 el tiro hacia arriba: linea
+C 0x9B95 dos puntos
+C 0x9B96 el tiro hacia arriba: linea
+C 0x9B9B aun no ha salido por arriba
+C 0x9B9D 209: fuera de la pantalla
+C 0x9B9F el tiro hacia arriba: linea
+L 0x9BA2 tiro_arriba_pinta
+C 0x9BA2 el tiro hacia arriba: linea
+C 0x9BA5 sprite 0
+C 0x9BAE sprite 0
+C 0x9BB1 el dibujo cambia cada vuelta
+L 0x9BBC tiro_arriba_ruido
+C 0x9BBF que voces suenan, y cual lleva ruido
+C 0x9BC1 tono en las tres voces, y ruido en la C
+C 0x9BC6 el ruido del tiro hacia arriba
+C 0x9BCD el ruido del tiro hacia arriba
+L 0x9BD6 tiro_arriba_volumen
+C 0x9BD7 volumen de la voz A
+L 0x9BE8 cargas Las cuatro cargas de profundidad
+C 0x9BE8 la primera
+L 0x9BEE carga
+C 0x9BEF el tiro: linea
+C 0x9BF2 209: fuera de la pantalla
+C 0x9BF4 ya esta cayendo
+C 0x9BF6 como esta el barco: 0 bien, de 1 a 4 hundiendose
+C 0x9BFA el barco se hunde
+C 0x9BFC el ruido de soltar una carga
+C 0x9C00 acaba de soltar otra
+C 0x9C02 los tiros que quedan
+C 0x9C06 no quedan tiros
+C 0x9C08 con que se juega: 0 cursores, 1 y 2 joysticks
+C 0x9C0B la palanca
+C 0x9C10 abajo
+C 0x9C12 los tiros que quedan
+C 0x9C15 los tiros que quedan
+C 0x9C16 un tiro menos en el marcador
+C 0x9C1B el ruido de soltar una carga
+C 0x9C1E el tiro: linea
+C 0x9C22 el barco: donde esta, de cuatro en cuatro puntos
+C 0x9C29 el tiro: columna
+L 0x9C2C carga_cae
+C 0x9C2C el tiro: linea
+C 0x9C2F un punto por vuelta
+C 0x9C30 el tiro: linea
+C 0x9C35 aun no ha llegado al fondo
+C 0x9C37 el tiro: linea
+L 0x9C3B carga_otra
+C 0x9C42 sprite 8
+C 0x9C45 las cuatro cargas: linea y columna
+L 0x9C4A cargas_pinta
+C 0x9C5A sprite 8
+L 0x9C5F cargas_dibujo
+L 0x9C68 cargas_dibujo_2
+C 0x9C71 que voces suenan, y cual lleva ruido
+C 0x9C73 tono en las tres voces, y ruido en la C
+C 0x9C78 el ruido de soltar una carga
+C 0x9C7E el ruido de soltar una carga
+C 0x9C83 volumen de la voz A
+L 0x9C95 un_tiro_menos
+C 0x9C95 fila 10, columna 30
+C 0x9C98 la cifra de las unidades
+L 0x9CA3 un_tiro_menos_decena
+B 0x9CB1 ===== LOS DISPAROS DE LOS SUBMARINOS =====
+L 0x9CB1 disparos
+C 0x9CB1 el primero
+C 0x9CB5 el primer submarino: dos disparos por cada uno
+L 0x9CBB disparo
+C 0x9CCA el tiro: linea
+C 0x9CCD ¿en la superficie?
+C 0x9CCF aun no ha llegado arriba
+C 0x9CD1 el color de la explosion
+C 0x9CDC tres dibujos
+C 0x9CDE el tiro: linea
+C 0x9CE2 que voces suenan, y cual lleva ruido
+C 0x9CE4 tono en las tres voces, y ruido en la C
+C 0x9CE9 volumen de la voz B
+L 0x9CF3 disparo_revienta
+C 0x9CF7 que voces suenan, y cual lleva ruido
+C 0x9CF9 tono en las tres voces, y ruido en la C
+C 0x9CFE volumen de la voz B
+L 0x9D07 disparo_sube
+C 0x9D07 magenta
+C 0x9D0C el tiro: linea
+C 0x9D0F 209: fuera de la pantalla
+C 0x9D11 ya va subiendo
+C 0x9D13 0, bien; si no, cuanto hace que le han dado
+C 0x9D17 a ese submarino le han dado
+C 0x9D19 lo que falta para que dispare otro submarino
+C 0x9D1D acaba de disparar otro
+C 0x9D1F su columna, en casillas
+C 0x9D24 esta fuera de la pantalla
+C 0x9D2C la dificultad: de 3 a 15
+C 0x9D33 cuanto mas dificil, menos tarda el siguiente
+C 0x9D35 lo que falta para que dispare otro submarino
+C 0x9D38 su linea, en puntos
+C 0x9D3B el tiro: linea
+C 0x9D3E su columna, en casillas
+C 0x9D42 desde el centro del submarino
+C 0x9D45 el tiro: columna
+L 0x9D48 disparo_sube_2 Dos puntos por vuelta
+C 0x9D48 el tiro: linea
+C 0x9D4B el tiro: linea
+C 0x9D4E el tiro: linea
+C 0x9D51 ¿por la derecha?
+C 0x9D53 aun no
+C 0x9D55 el tiro: linea
+C 0x9D59 el tiro: columna
+C 0x9D5C el tiro: columna
+C 0x9D6D el primer dibujo de la explosion
+L 0x9D72 disparo_otro
+C 0x9D7B el mismo submarino, su otro disparo
+C 0x9D7D el siguiente
+L 0x9D82 disparo_otro_2
+C 0x9D87 sprite 16
+C 0x9D8A los dieciseis disparos de los submarinos: linea y columna
+L 0x9D8F disparos_pinta
+C 0x9D9F sprite 16
+L 0x9DA4 disparos_dibujo
+C 0x9DA9 es una explosion
+L 0x9DB3 disparos_dibujo_2
+C 0x9DBC lo que falta para que dispare otro submarino
+C 0x9DC2 lo que falta para que dispare otro submarino
+L 0x9DC6 bombas Las cuatro que tira el avion
+C 0x9DC6 la primera
+L 0x9DCC bomba
+C 0x9DDB el tiro: linea
+C 0x9DDE ¿en la superficie?
+C 0x9DE2 el color de la explosion
+C 0x9DED tres dibujos
+C 0x9DEF el tiro: linea
+C 0x9DF3 que voces suenan, y cual lleva ruido
+C 0x9DF5 tono en las tres voces, y ruido en la C
+C 0x9DFA volumen de la voz B
+L 0x9E04 bomba_revienta
+C 0x9E08 que voces suenan, y cual lleva ruido
+C 0x9E0A tono en las tres voces, y ruido en la C
+C 0x9E0F volumen de la voz B
+L 0x9E18 bomba_cae
+C 0x9E18 verde
+C 0x9E1D el tiro: linea
+C 0x9E20 209: fuera de la pantalla
+C 0x9E22 ya va cayendo
+C 0x9E24 si le han dado al avion, y cuanto hace
+C 0x9E28 al avion le han dado
+C 0x9E2A lo que falta para que caiga otra bomba
+C 0x9E2E acaba de tirar otra
+C 0x9E30 el avion: columna
+C 0x9E35 esta fuera de la pantalla
+C 0x9E3D la dificultad: de 3 a 15
+C 0x9E44 cuanto mas dificil, menos tarda la siguiente
+C 0x9E46 lo que falta para que caiga otra bomba
+C 0x9E49 el tiro: linea
+C 0x9E4D el avion: columna
+C 0x9E54 el tiro: columna
+L 0x9E57 bomba_cae_2 Dos puntos por vuelta
+C 0x9E57 el tiro: linea
+C 0x9E5A el tiro: linea
+C 0x9E5D el tiro: linea
+C 0x9E62 aun no
+C 0x9E64 el tiro: linea
+C 0x9E68 el tiro: columna
+C 0x9E6B el tiro: columna
+L 0x9E81 bomba_otra
+C 0x9E8A sprite 12
+C 0x9E8D las cuatro bombas del avion: linea y columna
+L 0x9E92 bombas_pinta
+C 0x9EA2 sprite 12
+L 0x9EA7 bombas_dibujo
+L 0x9EB6 bombas_dibujo_2
+C 0x9EBF lo que falta para que caiga otra bomba
+C 0x9EC5 lo que falta para que caiga otra bomba
+B 0x9EC9 ===== EL BARCO FANTASMA =====
+L 0x9EC9 fantasma
+C 0x9EC9 lo que falta para que salga el barco fantasma
+C 0x9ED0 lo que falta para que salga el barco fantasma
+L 0x9ED4 fantasma_esta
+C 0x9ED4 si le han dado al barco fantasma, y cuanto hace
+C 0x9ED8 no le han dado
+C 0x9EDF el barco fantasma: en que casilla
+C 0x9EE2 un renglon de la pantalla
+C 0x9EE6 lo borra
+C 0x9EE9 agua
+L 0x9EF1 fantasma_premio
+C 0x9EF3 aun revienta
+C 0x9EF5 el barco fantasma: en que casilla
+C 0x9EF8 un renglon de la pantalla
+C 0x9EFC lo que vale el barco fantasma, de 0 a 3
+C 0x9F02 no vale nada: tres ceros
+L 0x9F04 fantasma_premio_pinta
+C 0x9F04 1, 2 o 3
+C 0x9F0A y dos ceros
+C 0x9F15 que voces suenan, y cual lleva ruido
+C 0x9F17 tono en las tres voces, y ruido en la C
+C 0x9F1C volumen de la voz B
+C 0x9F23 si le han dado al barco fantasma, y cuanto hace
+C 0x9F26 si le han dado al barco fantasma, y cuanto hace
+L 0x9F28 fantasma_revienta
+C 0x9F2D el barco fantasma: en que casilla
+C 0x9F30 un renglon de la pantalla
+C 0x9F45 que voces suenan, y cual lleva ruido
+C 0x9F47 tono en las tres voces, y ruido en la C
+C 0x9F4C volumen de la voz B
+C 0x9F53 si le han dado al barco fantasma, y cuanto hace
+C 0x9F56 si le han dado al barco fantasma, y cuanto hace
+L 0x9F58 fantasma_anda
+C 0x9F58 lo que falta para su paso
+C 0x9F5F lo que falta para su paso
+L 0x9F63 fantasma_borra Quita solo lo suyo: lo de otros se queda
+C 0x9F63 su velocidad
+C 0x9F66 lo que falta para su paso
+C 0x9F69 el barco fantasma: en que casilla
+L 0x9F70 fantasma_borra_uno
+C 0x9F7C agua
+L 0x9F81 fantasma_borra_otro
+C 0x9F86 al renglon siguiente
+C 0x9F8E las cuatro cargas: linea y columna
+L 0x9F93 fantasma_le_dan
+C 0x9F95 las cuatro cargas: linea y columna
+C 0x9F96 209: fuera de la pantalla
+C 0x9F98 no hay carga
+C 0x9F9C todavia no esta tan abajo
+C 0x9FA0 el barco fantasma: columna
+C 0x9FAA no le da
+L 0x9FAC fantasma_tocado
+C 0x9FAE si le han dado al barco fantasma, y cuanto hace
+C 0x9FB4 cuantos barcos fantasma han caido
+C 0x9FB7 cuantos barcos fantasma han caido
+C 0x9FB8 A, un numero al azar
+C 0x9FBB 0, 100, 200 o 300 puntos
+C 0x9FBD lo que vale el barco fantasma, de 0 a 3
+C 0x9FC0 A, un numero al azar
+C 0x9FC5 una de cada 128 veces, ademas, un barco
+C 0x9FC7 los barcos que quedan
+C 0x9FCF fila 6, columna 31
+L 0x9FDA fantasma_le_dan_otro
+C 0x9FE0 si le han dado al barco fantasma, y cuanto hace
+C 0x9FE5 el barco fantasma: hacia donde va, y a medio paso
+C 0x9FF0 el barco fantasma: hacia donde va, y a medio paso
+C 0x9FF3 el barco fantasma: columna
+C 0x9FF6 el barco fantasma: columna
+L 0x9FF9 fantasma_derecha
+C 0x9FFA el barco fantasma: hacia donde va, y a medio paso
+C 0x9FFD el barco fantasma: columna
+C 0xA000 el barco fantasma: columna
+C 0xA001 el barco fantasma: en que casilla
+C 0xA005 el barco fantasma: en que casilla
+L 0xA00A fantasma_izquierda
+C 0xA00F el barco fantasma: hacia donde va, y a medio paso
+C 0xA012 el barco fantasma: columna
+C 0xA015 el barco fantasma: columna
+C 0xA016 el barco fantasma: en que casilla
+C 0xA01A el barco fantasma: en que casilla
+L 0xA01F fantasma_izquierda_2
+C 0xA020 el barco fantasma: hacia donde va, y a medio paso
+C 0xA023 el barco fantasma: columna
+C 0xA026 el barco fantasma: columna
+L 0xA027 fantasma_sale
+C 0xA027 el barco fantasma: columna
+C 0xA02A ¿se ha ido por la izquierda?
+C 0xA02E ¿por la derecha?
+C 0xA032 cuanto falta para que cambie de velocidad
+C 0xA038 A, un numero al azar
+C 0xA03B cada poco cambia de velocidad
+C 0xA03D cuanto falta para que cambie de velocidad
+C 0xA040 A, un numero al azar
+C 0xA045 lo que falta para su paso
+C 0xA048 su velocidad
+L 0xA04D fantasma_sigue
+C 0xA04E cuanto falta para que cambie de velocidad
+L 0xA051 fantasma_pinta
+C 0xA051 el barco fantasma: en que casilla
+C 0xA054 el barco fantasma: columna
+L 0xA05F fantasma_pinta_2
+L 0xA063 fantasma_pinta_uno
+C 0xA068 ¿agua?
+C 0xA06A solo encima del agua
+L 0xA071 fantasma_pinta_otro
+C 0xA078 al renglon siguiente
+L 0xA081 fantasma_acaba
+C 0xA081 si le han dado al barco fantasma, y cuanto hace
+C 0xA085 se ha ido entero
+C 0xA088 si le han dado al barco fantasma, y cuanto hace
+C 0xA08B lo que vale el barco fantasma, de 0 a 3
+C 0xA08F no valia nada
+C 0xA097 suma B decenas a los puntos
+L 0xA09A fantasma_nuevo
+C 0xA09A dentro de 255 vueltas
+C 0xA09C lo que falta para que salga el barco fantasma
+C 0xA09F A, un numero al azar
+C 0xA0A4 cuanto falta para que cambie de velocidad
+C 0xA0A7 A, un numero al azar
+C 0xA0AC lo que falta para su paso
+C 0xA0AF su velocidad
+C 0xA0B4 por que lado
+C 0xA0B6 el barco fantasma: hacia donde va, y a medio paso
+C 0xA0BB el barco fantasma: columna
+C 0xA0BE fila 21, columna 29
+C 0xA0C1 el barco fantasma: en que casilla
+L 0xA0C5 fantasma_nuevo_2
+C 0xA0C7 el barco fantasma: hacia donde va, y a medio paso
+C 0xA0CC el barco fantasma: columna
+C 0xA0CF fila 22, columna 24
+C 0xA0D2 el barco fantasma: en que casilla
+B 0xA0D6 ===== EL MAR, EL AZAR Y LOS PUNTOS =====
+L 0xA0D6 olas Ocho dibujos, en los dieciseis caracteres del barco sobre el agua
+C 0xA0D6 que dibujo del mar toca
+C 0xA0DC que dibujo del mar toca
+C 0xA0E5 en los colores de los caracteres
+L 0xA0EA olas_uno
+L 0xA0FF azar Por cinco mas uno. El BASIC le da un numero nuevo en cada vuelta
+C 0xA100 el azar
+C 0xA108 el azar
+L 0xA10D suma_puntos
+C 0xA10D los puntos: las decenas
+L 0xA110 suma_puntos_uno
+L 0xA111 suma_puntos_cifra
+C 0xA111 los puntos: las decenas
+C 0xA114 no hay mas cifras
+C 0xA116 los puntos: las decenas
+C 0xA119 no se lleva nada
+L 0xA120 suma_puntos_ya
+C 0xA123 los puntos, una cifra por byte
+C 0xA126 fila 4, columna 26
+C 0xA129 cuatro cifras; el ultimo cero esta pintado
+C 0xA12F si ya se ha dado el barco de los 3.000 puntos
+C 0xA133 ya se ha dado
+C 0xA134 los puntos: los miles
+C 0xA139 al llegar a 3.000, un barco mas
+C 0xA13A si ya se ha dado el barco de los 3.000 puntos
+C 0xA13D los barcos que quedan
+C 0xA140 los barcos que quedan
+C 0xA141 los barcos que quedan
+C 0xA145 fila 6, columna 31
+L 0xA151 nada Vacia
+B 0xA152 ===== EL AVION =====
+L 0xA152 avion
+C 0xA152 lo que falta para que salga el avion
+C 0xA159 lo que falta para que salga el avion
+L 0xA15D avion_esta
+C 0xA15D si le han dado al avion, y cuanto hace
+C 0xA161 no le han dado
+C 0xA167 el avion: en que casilla
+C 0xA16D cielo
+L 0xA175 avion_premio
+C 0xA177 aun revienta
+C 0xA179 el avion: en que casilla
+C 0xA17C que avion es, de 0 a 3
+C 0xA17F 50, 60, 70 u 80
+C 0xA18B cielo
+C 0xA190 que voces suenan, y cual lleva ruido
+C 0xA192 tono en las tres voces, y ruido en la C
+C 0xA197 volumen de la voz B
+C 0xA19E si le han dado al avion, y cuanto hace
+C 0xA1A1 si le han dado al avion, y cuanto hace
+L 0xA1A3 avion_revienta
+C 0xA1A8 el avion: en que casilla
+C 0xA1BC que voces suenan, y cual lleva ruido
+C 0xA1BE tono en las tres voces, y ruido en la C
+C 0xA1C3 volumen de la voz B
+C 0xA1CA si le han dado al avion, y cuanto hace
+C 0xA1CD si le han dado al avion, y cuanto hace
+L 0xA1CF avion_borra
+C 0xA1CF el avion: en que casilla
+L 0xA1D4 avion_borra_uno
+C 0xA1DF cielo
+L 0xA1E4 avion_borra_otro
+C 0xA1E7 el tiro hacia arriba: linea
+C 0xA1EC el tiro no ha llegado tan arriba
+C 0xA1EE el tiro hacia arriba: columna
+C 0xA1F2 el avion: columna
+C 0xA1FC no le da
+L 0xA1FE avion_tocado
+C 0xA200 si le han dado al avion, y cuanto hace
+C 0xA203 cuantos aviones
+C 0xA206 cuantos aviones
+C 0xA207 209: fuera de la pantalla
+C 0xA209 el tiro hacia arriba: linea
+C 0xA20C sprite 0
+L 0xA213 avion_anda
+C 0xA213 el avion: hacia donde va, y a medio paso
+C 0xA21E el avion: hacia donde va, y a medio paso
+C 0xA221 el avion: columna
+C 0xA224 el avion: columna
+L 0xA227 avion_derecha
+C 0xA228 el avion: hacia donde va, y a medio paso
+C 0xA22B el avion: columna
+C 0xA22E el avion: columna
+C 0xA22F el avion: en que casilla
+C 0xA233 el avion: en que casilla
+L 0xA238 avion_izquierda
+C 0xA23D el avion: hacia donde va, y a medio paso
+C 0xA240 el avion: columna
+C 0xA243 el avion: columna
+L 0xA246 avion_izquierda_2
+C 0xA247 el avion: hacia donde va, y a medio paso
+C 0xA24A el avion: columna
+C 0xA24D el avion: columna
+C 0xA24E el avion: en que casilla
+C 0xA252 el avion: en que casilla
+L 0xA255 avion_sale
+C 0xA255 el avion: columna
+C 0xA258 ¿se ha ido por la izquierda?
+C 0xA25C ¿por la derecha?
+C 0xA260 el avion: en que casilla
+C 0xA263 que avion es, de 0 a 3
+C 0xA26B doce dibujos por avion
+C 0xA26E el avion: hacia donde va, y a medio paso
+L 0xA277 avion_pinta
+C 0xA27C ¿cielo?
+C 0xA27E solo encima del cielo
+L 0xA285 avion_pinta_otro
+C 0xA28B que voces suenan, y cual lleva ruido
+C 0xA28D tono en las tres voces, y ruido en la C
+C 0xA292 que avion es, de 0 a 3
+C 0xA297 dos motores: uno para los aviones 1 y 3
+C 0xA299 tono de la voz C, parte fina
+L 0xA2B2 avion_ruido_2 Y otro para el 2 y el 4
+C 0xA2B2 tono de la voz C, parte fina
+L 0xA2CC avion_acaba
+C 0xA2CC que voces suenan, y cual lleva ruido
+C 0xA2CE tono en las tres voces, y ruido en la C
+C 0xA2D3 tono de la voz C, parte fina
+C 0xA2EB si le han dado al avion, y cuanto hace
+C 0xA2EF se ha ido entero
+C 0xA2F2 si le han dado al avion, y cuanto hace
+C 0xA2F5 que avion es, de 0 a 3
+C 0xA2F8 de 50 a 80 puntos, segun el nivel
+C 0xA2FB suma B decenas a los puntos
+L 0xA2FE avion_nuevo
+C 0xA2FE la dificultad: de 3 a 15
+C 0xA306 A, un numero al azar
+C 0xA30C lo que falta para que salga el avion
+C 0xA30F A, un numero al azar
+C 0xA314 por que lado
+C 0xA316 el avion: hacia donde va, y a medio paso
+C 0xA31B el avion: columna
+C 0xA321 el avion: en que casilla
+L 0xA325 avion_nuevo_2
+C 0xA327 el avion: hacia donde va, y a medio paso
+C 0xA32C el avion: columna
+C 0xA32F fila 0, columna 24
+C 0xA332 el avion: en que casilla
+B 0xA336 ===== LOS SUBMARINOS =====
+L 0xA336 submarinos
+C 0xA336 el primero
+L 0xA33C submarino
+C 0xA33D lo que falta para que salga
+C 0xA341 ya esta en el agua
+C 0xA343 lo que falta para que salga
+L 0xA349 submarino_esta
+C 0xA349 0, bien; si no, cuanto hace que le han dado
+C 0xA34D no le han dado
+C 0xA354 en que casilla
+C 0xA357 en que casilla, parte alta
+C 0xA35A un renglon de la pantalla
+C 0xA361 agua
+L 0xA369 submarino_premio
+C 0xA36B aun revienta
+C 0xA36D en que casilla
+C 0xA370 en que casilla, parte alta
+C 0xA373 un renglon de la pantalla
+C 0xA377 bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA37C 10, 20, 30 o 40
+C 0xA388 agua
+C 0xA38D que voces suenan, y cual lleva ruido
+C 0xA38F tono en las tres voces, y ruido en la C
+C 0xA394 volumen de la voz B
+C 0xA39B 0, bien; si no, cuanto hace que le han dado
+L 0xA3A1 submarino_revienta
+C 0xA3A1 en que casilla
+C 0xA3A4 en que casilla, parte alta
+C 0xA3A7 un renglon de la pantalla
+C 0xA3C1 que voces suenan, y cual lleva ruido
+C 0xA3C3 tono en las tres voces, y ruido en la C
+C 0xA3C8 volumen de la voz B
+C 0xA3CF 0, bien; si no, cuanto hace que le han dado
+L 0xA3D5 submarino_espera
+C 0xA3D5 lo que falta para su paso
+C 0xA3DB lo que falta para su paso
+L 0xA3E1 submarino_borra
+C 0xA3E8 los de arriba andan en cada vuelta; los del fondo, una de cada cuatro
+C 0xA3E9 lo que falta para su paso
+C 0xA3EC en que casilla
+C 0xA3EF en que casilla, parte alta
+L 0xA3F6 submarino_borra_uno
+C 0xA402 agua
+L 0xA407 submarino_borra_otro
+C 0xA40C al renglon siguiente
+C 0xA414 las cuatro cargas: linea y columna
+L 0xA419 submarino_le_dan
+C 0xA41B las cuatro cargas: linea y columna
+C 0xA41C su linea, en puntos
+C 0xA428 la carga no esta a su altura
+L 0xA42A submarino_le_dan_2
+C 0xA42C su columna, en casillas
+C 0xA436 ni en su sitio
+L 0xA438 submarino_tocado
+C 0xA438 0, bien; si no, cuanto hace que le han dado
+C 0xA43F cuantos submarinos
+C 0xA442 cuantos submarinos
+C 0xA443 por donde va la barra de los submarinos
+C 0xA44D la barra de abajo, medio trozo mas
+C 0xA453 un renglon de la pantalla
+C 0xA458 por donde va la barra de los submarinos
+L 0xA462 submarino_barra
+L 0xA467 submarino_le_dan_otro
+C 0xA46D 0, bien; si no, cuanto hace que le han dado
+C 0xA474 bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA47B va hacia la izquierda
+C 0xA480 su columna, en casillas
+C 0xA485 bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA48A bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+L 0xA48F submarino_derecha
+C 0xA48F su columna, en casillas
+C 0xA492 en que casilla
+C 0xA495 en que casilla, parte alta
+C 0xA499 en que casilla
+C 0xA49C en que casilla, parte alta
+C 0xA4A1 bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA4A4 bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+L 0xA4A9 submarino_izquierda
+C 0xA4AD su columna, en casillas
+C 0xA4B0 en que casilla
+C 0xA4B3 en que casilla, parte alta
+C 0xA4B7 en que casilla
+C 0xA4BA en que casilla, parte alta
+C 0xA4BF bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA4C4 bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+L 0xA4C9 submarino_izquierda_2
+C 0xA4C9 su columna, en casillas
+C 0xA4CE bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA4D3 bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+L 0xA4D6 submarino_sale
+C 0xA4D6 su columna, en casillas
+C 0xA4D9 ¿se ha ido por la izquierda?
+C 0xA4DD ¿por la derecha?
+C 0xA4E1 en que casilla
+C 0xA4E4 en que casilla, parte alta
+C 0xA4E7 bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA4F3 cuatro dibujos: dos por lado
+L 0xA4F9 submarino_pinta
+C 0xA4FE ¿agua?
+L 0xA507 submarino_pinta_otro
+C 0xA50E al renglon siguiente
+L 0xA516 submarino_siguiente
+L 0xA521 submarino_acaba
+C 0xA521 0, bien; si no, cuanto hace que le han dado
+C 0xA525 se ha ido entero
+C 0xA527 0, bien; si no, cuanto hace que le han dado
+C 0xA52B bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA530 10, 20, 30 o 40 puntos: cuanto mas hondo, mas
+C 0xA532 suma B decenas a los puntos
+L 0xA535 submarino_nuevo
+C 0xA535 lo que falta para su paso
+C 0xA539 la dificultad: de 3 a 15
+C 0xA53E cuanto mas dificil, antes sale otro
+C 0xA541 A, un numero al azar
+C 0xA547 lo que falta para que salga
+C 0xA55C en que casilla
+C 0xA55F en que casilla, parte alta
+C 0xA562 A, un numero al azar
+C 0xA567 por que lado
+C 0xA56B bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA570 bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA573 su columna, en casillas
+C 0xA577 en que casilla
+C 0xA57A en que casilla, parte alta
+C 0xA580 en que casilla
+C 0xA583 en que casilla, parte alta
+L 0xA588 submarino_nuevo_2
+C 0xA58A bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA58F bits 4 y 5, hacia donde va; 0 y 1, cuanto vale
+C 0xA592 su columna, en casillas
+C 0xA596 en que casilla
+C 0xA599 en que casilla, parte alta
+C 0xA5A0 en que casilla
+C 0xA5A3 en que casilla, parte alta
+B 0xA5AA ===== EL TIEMPO Y LA MUNICION =====
+L 0xA5AA lo_demas
+C 0xA5AA el tiempo, la municion y el paracaidista
+L 0xA600 lo_demas_2
+C 0xA600 el tiempo
+C 0xA603 la municion
+C 0xA606 el paracaidista
+L 0xA60A tiempo
+C 0xA60A la cuenta de las vueltas
+C 0xA60D la cuenta de las vueltas
+C 0xA60E la cuenta de las vueltas
+C 0xA611 cada 32 vueltas baja la barra
+C 0xA612 por donde va la barra del tiempo
+L 0xA623 tiempo_2
+L 0xA62D tiempo_3
+C 0xA62F un renglon de la pantalla
+C 0xA637 por donde va la barra del tiempo
+L 0xA63A tiempo_4
+C 0xA63A la cuenta de las vueltas
+C 0xA63E cada 256 vueltas
+C 0xA63F el tiempo: cuantas veces 256 vueltas quedan
+C 0xA642 con tres se acaba
+L 0xA644 municion
+C 0xA644 lo que falta para que salga la municion
+C 0xA64B lo que falta para que salga la municion
+L 0xA650 municion_esta
+C 0xA650 si esta la municion, y cuanto hace
+C 0xA655 espera 128 vueltas
+L 0xA657 municion_se_va
+C 0xA657 donde esta la municion
+C 0xA65A la superficie
+C 0xA660 si esta la municion, y cuanto hace
+C 0xA664 lo que falta para que salga la municion
+L 0xA667 municion_musica
+C 0xA667 que voces suenan, y cual lleva ruido
+C 0xA669 tono en las tres voces, y ruido en la C
+C 0xA66E la musica de la municion
+C 0xA674 la musica de la municion
+C 0xA679 volumen de la voz A
+L 0xA681 municion_nota
+C 0xA68B tono de la voz A, parte fina
+C 0xA692 tono de la voz A, parte gruesa
+C 0xA697 volumen de la voz A
+L 0xA69F municion_sale
+C 0xA6A0 ya esta
+C 0xA6A3 si esta la municion, y cuanto hace
+C 0xA6A6 fila 5, columna 0
+C 0xA6A9 A, un numero al azar
+C 0xA6B0 a la izquierda
+C 0xA6B3 o a la derecha
+L 0xA6B7 municion_pinta
+C 0xA6B7 donde esta la municion
+L 0xA6BE municion_coge
+C 0xA6BF si esta la municion, y cuanto hace
+C 0xA6C2 donde esta la municion
+C 0xA6C9 el barco: donde esta, de cuatro en cuatro puntos
+C 0xA6CE el barco no esta en esa punta
+L 0xA6D1 municion_coge_izquierda
+C 0xA6D1 el barco: donde esta, de cuatro en cuatro puntos
+L 0xA6D7 municion_cogida
+C 0xA6D7 veinte tiros
+C 0xA6D9 los tiros que quedan
+C 0xA6DE fila 10, columna 29
+C 0xA6EB la musica de la municion
+B 0xA6F9 ===== EL PARACAIDISTA =====
+L 0xA6F9 paracaidista
+C 0xA6F9 cuanto lleva en el agua
+C 0xA6FD esta en el agua
+C 0xA6FF el paracaidista: linea
+C 0xA702 209: fuera de la pantalla
+C 0xA704 va cayendo
+C 0xA706 si le han dado al avion, y cuanto hace
+C 0xA70B al avion le acaban de dar: salta uno
+C 0xA711 el avion: columna
+C 0xA719 A, un numero al azar
+C 0xA71D y si no, una de cada 256 veces
+L 0xA720 salta
+C 0xA722 el paracaidista: linea
+C 0xA727 sprite 1
+C 0xA72D el avion: columna
+C 0xA734 el paracaidista: columna
+L 0xA738 baja
+C 0xA738 el paracaidista: linea
+C 0xA73B un punto por vuelta
+C 0xA73C el paracaidista: linea
+C 0xA741 aun no ha llegado al agua
+C 0xA745 cuanto lleva en el agua
+C 0xA74A sprite 1
+L 0xA752 en_el_agua
+C 0xA753 cuanto lleva en el agua
+C 0xA758 aguanta 31 vueltas
+C 0xA75B cuanto lleva en el agua
+C 0xA75E si lo han recogido
+C 0xA763 la musica del paracaidista
+C 0xA766 209: fuera de la pantalla
+C 0xA768 el paracaidista: linea
+C 0xA76B los puntos, una cifra por byte
+L 0xA771 se_ahoga ¿Hay puntos que quitar?
+C 0xA771 los puntos, una cifra por byte
+C 0xA776 no
+C 0xA778 los puntos: las centenas
+L 0xA77B se_ahoga_cifra
+C 0xA77B los puntos: las centenas
+C 0xA77F los puntos: las centenas
+L 0xA784 se_ahoga_resta
+C 0xA784 diez puntos menos
+C 0xA785 fila 4, columna 26
+C 0xA788 los puntos, una cifra por byte
+L 0xA793 lo_recogen
+C 0xA793 el barco: donde esta, de cuatro en cuatro puntos
+C 0xA799 el paracaidista: columna
+C 0xA7A3 el barco no esta debajo
+L 0xA7A5 recogido No da puntos: solo evita perder diez
+C 0xA7A6 cuanto lleva en el agua
+C 0xA7AA si lo han recogido
+C 0xA7AF la musica del paracaidista
+C 0xA7B2 209: fuera de la pantalla
+C 0xA7B4 el paracaidista: linea
+L 0xA7B7 paracaidista_pinta Dos dibujos que se turnan
+C 0xA7B7 sprite 1
+L 0xA7C4 paracaidista_pinta_2
+L 0xA7CB paracaidista_pinta_3
+L 0xA7D2 paracaidista_pinta_4
+L 0xA7D3 paracaidista_pinta_5
+C 0xA7D6 el paracaidista: linea
+C 0xA7D9 sprite 1
+C 0xA7DF el paracaidista: columna
+C 0xA7E6 que voces suenan, y cual lleva ruido
+C 0xA7E8 tono en las tres voces, y ruido en la C
+C 0xA7ED la musica del paracaidista
+C 0xA7F3 la musica del paracaidista
+C 0xA7F8 volumen de la voz A
+L 0xA800 paracaidista_nota
+C 0xA808 si lo han recogido
+C 0xA80E la otra musica
+L 0xA812 paracaidista_nota_2
+C 0xA814 tono de la voz A, parte fina
+C 0xA81B tono de la voz A, parte gruesa
+C 0xA820 volumen de la voz A
+L 0xA834 azar_2 Otra vez la misma rutina
+C 0xA835 el azar
+C 0xA83D el azar
